@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <meta name="description" content="面向大连市小学三至六年级的数学易错题练习，按年级和知识点练习，答后查看解析。">
+  <title>大连小学数学练习</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #20302b;
+      --muted: #718078;
+      --line: #e4e9e2;
+      --paper: #fff;
+      --canvas: #f6f7f3;
+      --green: #35775b;
+      --green-dark: #285f47;
+      --green-pale: #eaf3ed;
+      --orange: #e9a64a;
+      --shadow: 0 18px 55px rgb(34 54 43 / 8%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px 40px;
+      background:
+        radial-gradient(ellipse at 82% 0%, rgb(223 237 225 / 72%), transparent 34rem),
+        var(--canvas);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    button { font: inherit; }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid #78a88a;
+      outline-offset: 3px;
+    }
+
+    .app { width: min(100%, 980px); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 27px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 43px; height: 43px; display: grid; place-items: center;
+      border-radius: 14px; background: var(--green); color: white; font-size: 22px;
+      box-shadow: 0 7px 16px rgb(53 119 91 / 20%);
+    }
+    .brand-name { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-subtitle { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+    .grade-select {
+      min-height: 42px; padding: 0 35px 0 13px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--paper); color: var(--ink); font-weight: 650; cursor: pointer;
+    }
+
+    .intro { margin: 0 0 23px; }
+    .intro-kicker { margin: 0 0 5px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .08em; }
+    .intro h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.25; letter-spacing: -.045em; }
+    .intro p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+    .category-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 11px; }
+    .category-heading h2 { margin: 0; font-size: 15px; font-weight: 750; }
+    .category-heading span { color: var(--muted); font-size: 12px; }
+    .categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 19px; }
+    .category {
+      min-height: 104px; display: flex; align-items: flex-start; gap: 12px; padding: 16px;
+      border: 1px solid var(--line); border-radius: 16px; background: rgb(255 255 255 / 84%);
+      color: var(--ink); text-align: left; cursor: pointer; transition: border-color .16s, transform .16s, box-shadow .16s;
+    }
+    .category:hover { transform: translateY(-2px); border-color: #b7cfbd; box-shadow: 0 8px 24px rgb(34 54 43 / 7%); }
+    .category[aria-pressed="true"] { border-color: var(--green); background: #f1f7f2; box-shadow: inset 0 0 0 1px var(--green); }
+    .category-icon { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--green-pale); font-size: 19px; }
+    .category-copy { min-width: 0; }
+    .category-copy strong { display: block; margin-top: 1px; font-size: 14px; }
+    .category-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+
+    .practice-card {
+      overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow);
+    }
+    .practice-top { padding: 21px 25px 17px; border-bottom: 1px solid #edf0eb; }
+    .practice-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .topic-label { display: inline-flex; align-items: center; gap: 7px; color: var(--green-dark); font-size: 12px; font-weight: 750; }
+    .topic-dot { width: 7px; height: 7px; border-radius: 50%; background: #64a77d; }
+    .score-chip { padding: 5px 10px; border-radius: 999px; background: #f3f5f1; color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .score-chip strong { color: var(--ink); }
+    .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #edf0eb; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #69a87c, #35775b); transition: width .25s ease; }
+    .question-content { padding: 23px 25px 25px; }
+    .question-number { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .question-text { min-height: 56px; margin: 0 0 19px; font-size: clamp(19px, 3vw, 23px); font-weight: 700; line-height: 1.55; letter-spacing: -.02em; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .option {
+      min-height: 54px; display: flex; align-items: center; gap: 11px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--ink);
+      text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s;
+    }
+    .option:not(:disabled):hover { transform: translateY(-1px); border-color: #a7c3af; background: #fbfdfb; }
+    .option:disabled { cursor: default; }
+    .option-letter {
+      width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center;
+      border-radius: 9px; background: #f1f3ef; color: #78847b; font-size: 12px; font-weight: 750;
+    }
+    .option.correct { border-color: #65a67d; background: #eff8f1; }
+    .option.correct .option-letter { background: #d7eddd; color: #286343; }
+    .option.incorrect { border-color: #e2a39b; background: #fff5f3; }
+    .option.incorrect .option-letter { background: #f9e1dd; color: #a64b40; }
+
+    .feedback { margin-top: 16px; padding: 14px 15px; border-radius: 13px; background: #f3f7f3; }
+    .feedback[hidden] { display: none; }
+    .feedback-heading { margin: 0 0 3px; color: var(--green-dark); font-weight: 750; }
+    .feedback.incorrect { background: #fff6f3; }
+    .feedback.incorrect .feedback-heading { color: #a64b40; }
+    .feedback-explanation { margin: 0; color: #5f6e64; font-size: 13px; }
+    .question-actions { display: flex; justify-content: flex-end; margin-top: 17px; }
+    .primary-button {
+      min-height: 46px; padding: 0 21px; border: 0; border-radius: 12px; background: var(--green);
+      color: white; font-weight: 720; cursor: pointer; transition: background .15s, transform .15s;
+    }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button:disabled { background: #b7c8bb; cursor: not-allowed; transform: none; }
+    .result { padding: 31px 25px; text-align: center; }
+    .result[hidden] { display: none; }
+    .result-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: 19px; background: #edf6ee; font-size: 27px; }
+    .result h2 { margin: 0; font-size: 24px; }
+    .result-score { margin: 7px 0 4px; color: var(--green); font-size: 32px; font-weight: 800; letter-spacing: -.04em; }
+    .result-message { margin: 0 auto 20px; color: var(--muted); }
+    .result .primary-button { margin: 0 auto; }
+    .footer-note { margin: 13px 3px 0; color: #859088; font-size: 11px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 650px) {
+      body { padding: 18px 14px 28px; }
+      .topbar { margin-bottom: 24px; }
+      .brand-mark { width: 39px; height: 39px; border-radius: 12px; }
+      .brand-name { font-size: 15px; }
+      .brand-subtitle { font-size: 11px; }
+      .categories { grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+      .category { min-height: 70px; align-items: center; padding: 11px 13px; border-radius: 13px; }
+      .category-icon { width: 37px; height: 37px; }
+      .category-copy small { margin-top: 1px; }
+      .practice-card { border-radius: 17px; }
+      .practice-meta { flex-wrap: wrap; }
+      .practice-top { padding: 17px 17px 14px; }
+      .question-content { padding: 18px 17px 19px; }
+      .question-text { min-height: 0; margin-bottom: 16px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option { min-height: 49px; }
+      .footer-note { line-height: 1.5; }
+    }
+    @media (max-width: 370px) {
+      body { padding-inline: 10px; }
+      .grade-select { min-height: 40px; padding-inline: 9px 27px; font-size: 13px; }
+      .brand { gap: 8px; }
+      .practice-meta { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">算</div>
+        <div>
+          <p class="brand-name">大连小学数学练习</p>
+          <p class="brand-subtitle">每天一点点，做题更稳当</p>
+        </div>
+      </div>
+      <label>
+        <span class="sr-only">选择年级</span>
+        <select class="grade-select" id="gradeSelect" aria-label="选择年级">
+          <option value="3">三年级</option>
+          <option value="4">四年级</option>
+          <option value="5">五年级</option>
+          <option value="6">六年级</option>
+        </select>
+      </label>
+    </header>
+
+    <section class="intro" aria-labelledby="pageTitle">
+      <p class="intro-kicker" id="gradeEyebrow">三年级 · 每天练一练</p>
+      <h1 id="pageTitle">把容易错的，<br>练成拿手题。</h1>
+      <p>挑一个知识点，认真想一想，再看看解题小提示。</p>
+    </section>
+
+    <section aria-labelledby="categoryTitle">
+      <div class="category-heading">
+        <h2 id="categoryTitle">选择练习内容</h2>
+        <span>每组 3 道题</span>
+      </div>
+      <div class="categories" id="categories" aria-label="易错知识点分类"></div>
+    </section>
+
+    <section class="practice-card" aria-label="数学练习">
+      <div class="practice-top">
+        <div class="practice-meta">
+          <span class="topic-label"><span class="topic-dot" aria-hidden="true"></span><span id="topicLabel"></span></span>
+          <span class="score-chip">本组得分 <strong id="scoreLabel">0</strong> / 3</span>
+          <span class="score-chip">历史最佳 <strong id="bestScore">0</strong> / 3</span>
+        </div>
+        <div class="progress-track" role="progressbar" id="progressBar" aria-label="练习进度" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="question-content" id="questionPanel">
+        <p class="question-number" id="questionNumber"></p>
+        <h2 class="question-text" id="questionText"></h2>
+        <div class="options" id="options" role="group" aria-label="选择一个答案"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite" hidden>
+          <p class="feedback-heading" id="feedbackHeading"></p>
+          <p class="feedback-explanation" id="feedbackExplanation"></p>
+        </div>
+        <div class="question-actions">
+          <button class="primary-button" id="nextButton" type="button" disabled>选好答案后继续</button>
+        </div>
+      </div>
+      <div class="result" id="resultPanel" aria-live="polite" hidden>
+        <div class="result-icon" aria-hidden="true" id="resultIcon">🌱</div>
+        <h2 id="resultTitle">练习完成</h2>
+        <p class="result-score" id="resultScore"></p>
+        <p class="result-message" id="resultMessage"></p>
+        <button class="primary-button" id="retryButton" type="button">再练一次</button>
+      </div>
+    </section>
+    <p class="footer-note">键盘可按 1–4 选择答案。练习题仅供巩固与自测，知识点编排请以学校教材和教学进度为准。</p>
+    <p class="footer-note" id="storageWarning" role="status" hidden>浏览器未允许保存历史最佳成绩，本次练习仍可正常使用。</p>
+  </main>
+
+  <script>
+    (() => {
+      const bank = {
+        3: [
+          { title: "乘除法", desc: "乘法估算 · 除法验算", icon: "✖️", questions: [
+            { text: "48 × 6 的积是？", options: ["288", "248", "2880", "268"], answer: 0, explain: "48 × 6 = 40 × 6 + 8 × 6 = 240 + 48 = 288。别忘了把两个部分积相加。" },
+            { text: "一个数除以 7，商是 8，余数最大是几？", options: ["7", "6", "8", "1"], answer: 1, explain: "余数必须比除数小，所以最大是 7 − 1 = 6。" },
+            { text: "估一估：302 × 4 的结果最接近？", options: ["120", "800", "1200", "1600"], answer: 2, explain: "把 302 看作 300，300 × 4 = 1200，因此结果最接近 1200。" }
+          ] },
+          { title: "分数初步", desc: "认识分数 · 比较大小", icon: "½", questions: [
+            { text: "把一个蛋糕平均分成 8 份，吃了 3 份，吃了这个蛋糕的几分之几？", options: ["3/8", "8/3", "5/8", "3/5"], answer: 0, explain: "平均分成 8 份，分母是 8；吃了 3 份，分子是 3，所以是 3/8。" },
+            { text: "下面哪个分数最大？", options: ["1/6", "1/3", "1/8", "1/9"], answer: 1, explain: "分子都是 1 时，分母越小，分数越大，所以 1/3 最大。" },
+            { text: "一张纸的 2/7 和 4/7 合起来是这张纸的几分之几？", options: ["6/14", "6/7", "2/7", "4/14"], answer: 1, explain: "分母相同，分子相加：2/7 + 4/7 = 6/7。" }
+          ] },
+          { title: "周长与单位", desc: "长度换算 · 长方形周长", icon: "📐", questions: [
+            { text: "3 米 5 厘米等于多少厘米？", options: ["35 厘米", "305 厘米", "350 厘米", "3005 厘米"], answer: 1, explain: "1 米 = 100 厘米，3 米 = 300 厘米，再加 5 厘米，共 305 厘米。" },
+            { text: "长 9 厘米、宽 4 厘米的长方形，周长是多少厘米？", options: ["13", "26", "36", "18"], answer: 1, explain: "长方形周长 =（长 + 宽）× 2 =（9 + 4）× 2 = 26 厘米。" },
+            { text: "正方形边长是 7 厘米，它的周长是？", options: ["14 厘米", "21 厘米", "28 厘米", "49 厘米"], answer: 2, explain: "正方形有 4 条相等的边，周长 = 7 × 4 = 28 厘米。" }
+          ] }
+        ],
+        4: [
+          { title: "大数与运算", desc: "数位读写 · 运算顺序", icon: "🔢", questions: [
+            { text: "由 3 个百万、5 个万和 8 个百组成的数是？", options: ["3,050,800", "3,500,800", "3,050,080", "3,005,800"], answer: 0, explain: "3 个百万是 3,000,000，5 个万是 50,000，8 个百是 800，合起来是 3,050,800。" },
+            { text: "计算 125 × 8 × 4，先算哪两个数能使计算简便？", options: ["125 × 8", "8 × 4", "125 × 4", "125 + 8"], answer: 0, explain: "先算 125 × 8 = 1000，再乘 4，利用了乘法结合律，计算更简便。" },
+            { text: "□ ÷ 25 = 16，□ 里应填多少？", options: ["400", "41", "250", "625"], answer: 0, explain: "除数 × 商 = 被除数，所以 25 × 16 = 400。" }
+          ] },
+          { title: "小数与分数", desc: "小数性质 · 分数比较", icon: "⅓", questions: [
+            { text: "0.8 和 0.80 相比，哪个大？", options: ["0.8 大", "0.80 大", "一样大", "无法比较"], answer: 2, explain: "小数末尾添上 0 或去掉 0，小数大小不变，所以 0.8 = 0.80。" },
+            { text: "把 3/4 化成分母是 20 的分数，分子应是？", options: ["12", "15", "16", "18"], answer: 1, explain: "4 × 5 = 20，分子分母同时乘 5：3/4 = 15/20。" },
+            { text: "下面哪个数最接近 1？", options: ["0.91", "1.08", "0.8", "1.2"], answer: 1, explain: "0.91 与 1 相差 0.09，1.08 与 1 相差 0.08，因此 1.08 更接近 1。" }
+          ] },
+          { title: "面积与周长", desc: "面积单位 · 长方形", icon: "▦", questions: [
+            { text: "1 平方米等于多少平方分米？", options: ["10", "100", "1000", "10000"], answer: 1, explain: "1 米 = 10 分米，面积单位换算要两个方向相乘：1 平方米 = 10 × 10 = 100 平方分米。" },
+            { text: "长方形面积是 72 平方厘米，长 9 厘米，宽是多少？", options: ["8 厘米", "63 厘米", "9 厘米", "6 厘米"], answer: 0, explain: "长方形宽 = 面积 ÷ 长 = 72 ÷ 9 = 8 厘米。" },
+            { text: "一个正方形的边长扩大到原来的 2 倍，周长扩大到原来的几倍？", options: ["2 倍", "4 倍", "不变", "8 倍"], answer: 0, explain: "周长是边长的 4 倍，边长扩大 2 倍，周长也扩大 2 倍；面积才扩大 4 倍。" }
+          ] }
+        ],
+        5: [
+          { title: "小数乘除法", desc: "积的变化 · 小数点位置", icon: "0.·", questions: [
+            { text: "2.4 × 0.5 的积是？", options: ["12", "1.2", "0.12", "120"], answer: 1, explain: "24 × 5 = 120，两个因数共两位小数，积是 1.20，也就是 1.2。" },
+            { text: "一个数除以 0.1，商与原数相比？", options: ["缩小到原来的 1/10", "扩大到原来的 10 倍", "不变", "扩大到原来的 100 倍"], answer: 1, explain: "除以 0.1 等于乘 10，所以商是原数的 10 倍。" },
+            { text: "3.6 ÷ 0.12 =？", options: ["3", "30", "300", "0.3"], answer: 1, explain: "被除数和除数同时乘 100，变成 360 ÷ 12 = 30。" }
+          ] },
+          { title: "分数加减", desc: "通分 · 约分", icon: "⅖", questions: [
+            { text: "1/2 + 1/3 =？", options: ["2/5", "5/6", "2/6", "1/6"], answer: 1, explain: "先通分：1/2 = 3/6，1/3 = 2/6，所以和是 5/6。" },
+            { text: "5/6 − 1/4 =？", options: ["4/2", "7/12", "1/2", "4/10"], answer: 1, explain: "通分成十二分之十和十二分之三，相减得 7/12。" },
+            { text: "把 18/24 约分成最简分数是？", options: ["3/4", "6/8", "9/12", "2/3"], answer: 0, explain: "18 和 24 的最大公因数是 6，同时除以 6，得到最简分数 3/4。" }
+          ] },
+          { title: "面积与体积", desc: "组合图形 · 体积单位", icon: "🧊", questions: [
+            { text: "一个长方体长 5 厘米、宽 3 厘米、高 4 厘米，体积是？", options: ["12 立方厘米", "60 立方厘米", "47 立方厘米", "60 平方厘米"], answer: 1, explain: "长方体体积 = 长 × 宽 × 高 = 5 × 3 × 4 = 60 立方厘米。" },
+            { text: "一个平行四边形底 8 厘米、高 5 厘米，面积是？", options: ["26 平方厘米", "40 平方厘米", "80 平方厘米", "13 平方厘米"], answer: 1, explain: "平行四边形面积 = 底 × 高 = 8 × 5 = 40 平方厘米。" },
+            { text: "1 立方分米等于多少立方厘米？", options: ["10", "100", "1000", "10000"], answer: 2, explain: "1 分米 = 10 厘米，立方单位三个方向都要换算：10 × 10 × 10 = 1000 立方厘米。" }
+          ] }
+        ],
+        6: [
+          { title: "分数与百分数", desc: "百分率 · 分数应用", icon: "%", questions: [
+            { text: "一件商品原价 80 元，打九折后售价是多少元？", options: ["8 元", "72 元", "70 元", "78 元"], answer: 1, explain: "九折表示现价是原价的 90%，80 × 90% = 72 元。" },
+            { text: "一个数的 25% 是 18，这个数是？", options: ["4.5", "72", "45", "90"], answer: 1, explain: "已知一个数的 25% 是 18，求这个数：18 ÷ 25% = 72。" },
+            { text: "某班有 40 人，今天出勤 38 人，出勤率是多少？", options: ["95%", "92%", "98%", "105%"], answer: 0, explain: "出勤率 = 出勤人数 ÷ 总人数 × 100% = 38 ÷ 40 × 100% = 95%。" }
+          ] },
+          { title: "比例与比", desc: "比值 · 按比例分配", icon: "∶", questions: [
+            { text: "把 12 按 1∶2 分成两份，较大的一份是多少？", options: ["4", "6", "8", "10"], answer: 2, explain: "总份数是 1 + 2 = 3，较大的一份是 12 × 2/3 = 8。" },
+            { text: "如果 3∶5 = 9∶□，□ 应填？", options: ["10", "15", "12", "18"], answer: 1, explain: "前项 3 扩大到 9 是乘 3，后项也乘 3：5 × 3 = 15。" },
+            { text: "圆的半径是 4 厘米，直径是？", options: ["2 厘米", "8 厘米", "12 厘米", "16 厘米"], answer: 1, explain: "直径是半径的 2 倍，4 × 2 = 8 厘米。" }
+          ] },
+          { title: "圆与立体图形", desc: "圆的周长 · 圆柱体积", icon: "◉", questions: [
+            { text: "圆的半径是 3 厘米，周长约是多少？（π 取 3.14）", options: ["9.42 厘米", "18.84 厘米", "28.26 厘米", "6.28 厘米"], answer: 1, explain: "圆周长 = 2πr = 2 × 3.14 × 3 = 18.84 厘米。" },
+            { text: "圆柱底面积 12 平方厘米，高 5 厘米，体积是？", options: ["17 立方厘米", "60 立方厘米", "60 平方厘米", "120 立方厘米"], answer: 1, explain: "圆柱体积 = 底面积 × 高 = 12 × 5 = 60 立方厘米。" },
+            { text: "一个圆柱的底面半径扩大到原来的 2 倍，高不变，体积变为原来的几倍？", options: ["2 倍", "4 倍", "6 倍", "8 倍"], answer: 1, explain: "底面积与半径的平方成正比，半径扩大 2 倍，底面积扩大 4 倍；高不变，体积扩大 4 倍。" }
+          ] }
+        ]
+      };
+
+      const letters = ["A", "B", "C", "D"];
+      const gradeSelect = document.querySelector("#gradeSelect");
+      const categoriesNode = document.querySelector("#categories");
+      const gradeEyebrow = document.querySelector("#gradeEyebrow");
+      const topicLabel = document.querySelector("#topicLabel");
+      const scoreLabel = document.querySelector("#scoreLabel");
+      const bestScoreLabel = document.querySelector("#bestScore");
+      const storageWarning = document.querySelector("#storageWarning");
+      const progressBar = document.querySelector("#progressBar");
+      const progressFill = document.querySelector("#progressFill");
+      const questionPanel = document.querySelector("#questionPanel");
+      const questionNumber = document.querySelector("#questionNumber");
+      const questionText = document.querySelector("#questionText");
+      const optionsNode = document.querySelector("#options");
+      const feedback = document.querySelector("#feedback");
+      const feedbackHeading = document.querySelector("#feedbackHeading");
+      const feedbackExplanation = document.querySelector("#feedbackExplanation");
+      const nextButton = document.querySelector("#nextButton");
+      const resultPanel = document.querySelector("#resultPanel");
+      const retryButton = document.querySelector("#retryButton");
+      let grade = 3;
+      let categoryIndex = 0;
+      let questionIndex = 0;
+      let score = 0;
+      let answered = false;
+      let selectedAnswer = null;
+      let bestScores = {};
+
+      try {
+        const saved = localStorage.getItem("dalian-math-practice-best-v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) bestScores = parsed;
+          else storageWarning.hidden = false;
+        }
+      } catch {
+        storageWarning.hidden = false;
+      }
+
+      function currentCategory() { return bank[grade][categoryIndex]; }
+      function currentBest() {
+        const value = bestScores[`${grade}-${categoryIndex}`];
+        return Number.isInteger(value) && value >= 0 && value <= 3 ? value : 0;
+      }
+
+      function renderCategories() {
+        categoriesNode.replaceChildren();
+        bank[grade].forEach((category, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "category";
+          button.setAttribute("aria-pressed", String(index === categoryIndex));
+          button.setAttribute("aria-label", `${category.title}，${category.desc}，3 道题`);
+          const icon = document.createElement("span");
+          icon.className = "category-icon";
+          icon.setAttribute("aria-hidden", "true");
+          icon.textContent = category.icon;
+          const copy = document.createElement("span");
+          copy.className = "category-copy";
+          const title = document.createElement("strong");
+          title.textContent = category.title;
+          const description = document.createElement("small");
+          description.textContent = category.desc;
+          copy.append(title, description);
+          button.append(icon, copy);
+          button.addEventListener("click", () => {
+            categoryIndex = index;
+            resetPractice();
+            renderCategories();
+            categoriesNode.children[categoryIndex].focus();
+          });
+          categoriesNode.append(button);
+        });
+      }
+
+      function renderQuestion() {
+        const category = currentCategory();
+        const question = category.questions[questionIndex];
+        selectedAnswer = null;
+        topicLabel.textContent = `${grade} 年级 · ${category.title}`;
+        scoreLabel.textContent = score;
+        bestScoreLabel.textContent = currentBest();
+        questionNumber.textContent = `第 ${questionIndex + 1} 题 / 共 ${category.questions.length} 题`;
+        questionText.textContent = question.text;
+        optionsNode.replaceChildren();
+        question.options.forEach((value, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.dataset.index = String(index);
+          const letter = document.createElement("span");
+          letter.className = "option-letter";
+          letter.setAttribute("aria-hidden", "true");
+          letter.textContent = letters[index];
+          const label = document.createElement("span");
+          label.textContent = value;
+          button.append(letter, label);
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => selectAnswer(index));
+          optionsNode.append(button);
+        });
+        const progress = questionIndex;
+        progressFill.style.width = `${(progress / category.questions.length) * 100}%`;
+        progressBar.setAttribute("aria-valuenow", String(progress));
+        progressBar.setAttribute("aria-valuetext", `已完成 ${progress} 题，共 ${category.questions.length} 题`);
+        feedback.hidden = true;
+        feedback.classList.remove("incorrect");
+        nextButton.disabled = true;
+        nextButton.textContent = "请先选择答案";
+        answered = false;
+      }
+
+      function selectAnswer(selectedIndex) {
+        if (answered) return;
+        selectedAnswer = selectedIndex;
+        [...optionsNode.children].forEach((button, index) => {
+          button.setAttribute("aria-pressed", String(index === selectedIndex));
+        });
+        nextButton.disabled = false;
+        nextButton.textContent = "提交答案";
+      }
+
+      function submitAnswer() {
+        if (answered || selectedAnswer === null) return;
+        answered = true;
+        const question = currentCategory().questions[questionIndex];
+        const isCorrect = selectedAnswer === question.answer;
+        if (isCorrect) score += 1;
+        scoreLabel.textContent = score;
+        [...optionsNode.children].forEach((button, index) => {
+          button.disabled = true;
+          if (index === question.answer) button.classList.add("correct");
+          else if (index === selectedAnswer) button.classList.add("incorrect");
+        });
+        feedback.hidden = false;
+        feedback.classList.toggle("incorrect", !isCorrect);
+        feedbackHeading.textContent = isCorrect ? "答对啦，真棒！" : `再记一下：正确答案是 ${letters[question.answer]} · ${question.options[question.answer]}`;
+        feedbackExplanation.textContent = question.explain;
+        nextButton.disabled = false;
+        nextButton.textContent = questionIndex === currentCategory().questions.length - 1 ? "查看练习结果" : "下一题";
+        nextButton.focus();
+      }
+
+      function finishPractice() {
+        const total = currentCategory().questions.length;
+        const bestKey = `${grade}-${categoryIndex}`;
+        if (score > currentBest()) {
+          bestScores[bestKey] = score;
+          bestScoreLabel.textContent = score;
+          try {
+            localStorage.setItem("dalian-math-practice-best-v1", JSON.stringify(bestScores));
+          } catch {
+            storageWarning.hidden = false;
+          }
+        }
+        questionPanel.hidden = true;
+        resultPanel.hidden = false;
+        progressFill.style.width = "100%";
+        progressBar.setAttribute("aria-valuenow", String(total));
+        progressBar.setAttribute("aria-valuetext", `已完成 ${total} 题，共 ${total} 题`);
+        document.querySelector("#resultScore").textContent = `${score} / ${total} 题答对`;
+        const percent = score / total;
+        document.querySelector("#resultTitle").textContent = percent === 1 ? "全对，太厉害了！" : percent >= 2 / 3 ? "做得不错，继续保持！" : "练习完成，再试一次会更熟练！";
+        document.querySelector("#resultMessage").textContent = percent === 1 ? "这一组的易错点已经掌握得很棒。" : "看看刚才的解析，想明白后可以再练一遍。";
+        document.querySelector("#resultIcon").textContent = percent === 1 ? "🎉" : "🌱";
+        retryButton.focus();
+      }
+
+      function resetPractice() {
+        questionIndex = 0;
+        score = 0;
+        questionPanel.hidden = false;
+        resultPanel.hidden = true;
+        renderQuestion();
+      }
+
+      nextButton.addEventListener("click", () => {
+        if (nextButton.disabled) return;
+        if (!answered) {
+          submitAnswer();
+          return;
+        }
+        if (questionIndex + 1 < currentCategory().questions.length) {
+          questionIndex += 1;
+          renderQuestion();
+          optionsNode.firstElementChild?.focus();
+        } else {
+          finishPractice();
+        }
+      });
+
+      retryButton.addEventListener("click", resetPractice);
+      gradeSelect.addEventListener("change", () => {
+        grade = Number(gradeSelect.value);
+        categoryIndex = 0;
+        gradeEyebrow.textContent = `${["", "", "", "三", "四", "五", "六"][grade]}年级 · 每天练一练`;
+        resetPractice();
+        renderCategories();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (resultPanel.hidden && !questionPanel.hidden && !answered && /^[1-4]$/.test(event.key)) {
+          if (event.target instanceof HTMLSelectElement) return;
+          const option = optionsNode.querySelector(`[data-index="${Number(event.key) - 1}"]`);
+          if (option) { event.preventDefault(); option.click(); }
+        }
+      });
+      gradeEyebrow.textContent = "三年级 · 每天练一练";
+      renderCategories();
+      resetPractice();
+    })();
+  </script>
+</body>
+</html>
